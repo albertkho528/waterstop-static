@@ -134,3 +134,7 @@ tag in `deploy/` → Flux rolls the pod.
 - Registry: `registry.kudofools.dev/waterstop/waterstop-static`
 - Namespace: `waterstop-static`
 - Domain: `https://waterstop.id`
+
+## Repository maintenance
+
+[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) · [Rights and licensing](LICENSE)
