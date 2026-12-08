@@ -3,12 +3,16 @@
 Website for Toko Waterstop (PT JMA), built with [Astro](https://astro.build) and [three.js](https://threejs.org).
 The build output is static files (HTML/CSS/JS), so it can be hosted anywhere.
 
+## Contributing
+
+See the [contributor guide](CONTRIBUTING.md) for setup, multilingual changes and the pull request checklist. See the [changelog](CHANGELOG.md) and [release process](docs/RELEASING.md) for version history and how publication differs from deployment.
+
 ## Running
 
-Requires Bun 1.4.4 (installed through Proto).
+Requires Bun 1.4.4 and Node.js 26.13.0 (pinned in `.prototools`).
 
 ```bash
-bun install
+bun install --frozen-lockfile
 bun run dev       # http://localhost:4321
 bun run build     # output in dist/
 bun run typecheck
@@ -131,9 +135,4 @@ Set `CHROME_PATH` if the system Chrome is not detected.
 
 ## Deploy
 
-Push to `main` → Woodpecker builds the image → Flux image automation updates the
-tag in `deploy/` → Flux rolls the pod.
-
-- Registry: `registry.kudofools.dev/waterstop/waterstop-static`
-- Namespace: `waterstop-static`
-- Domain: `https://waterstop.id`
+Production deployment is maintainer-only. GitHub pull requests and releases do not themselves deploy the site. See the [release process](docs/RELEASING.md).
