@@ -2,7 +2,7 @@ import type { UserConfig } from "unlighthouse/config";
 
 export default {
   site: "http://127.0.0.1:8080",
-  urls: ["/", "/en/", "/zh/"],
+  urls: ["/", "/en/", "/zh/", "/produk/", "/en/products/", "/zh/products/"],
   scanner: {
     device: "mobile",
     samples: 3,

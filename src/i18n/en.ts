@@ -10,6 +10,15 @@ export const en: Dict = {
     ogAlt:
       "Waterstop Batam: Mapei & Bondall waterproofing supplier and contractor",
   },
+  catalog: {
+    title: "Mapei & Bondall Waterproofing Products in Batam | Waterstop",
+    heading: "Waterproofing material catalogue",
+    description:
+      "Compare uses and specifications for Mapei and Bondall products at Waterstop in Batam Centre. Choose a product to ask the store about availability and pricing.",
+    link: "Browse the Mapei & Bondall catalogue",
+    back: "Back to Waterstop",
+    note: "Follow the manufacturer’s technical data sheet. Confirm stock and pack size with the store before ordering.",
+  },
   nav: {
     system: "System",
     find: "Find a fix",
@@ -31,6 +40,8 @@ export const en: Dict = {
     leak: "Hi Waterstop, I have a leak in my {x}. Can you help?",
     survey: "Hi Waterstop, I'd like to book a survey for my {x}.",
     product: "Hi Waterstop, I'd like to ask about stock and price for {x}.",
+    installation:
+      "Hi Waterstop, I would like a waterproofing installation quote. Area that needs work: … Approximate size: … m².",
     contractor: "Hi Waterstop, I'm a contractor and would like a quote.",
     developer:
       "Hi Waterstop, I'd like to book a survey for a shophouse/housing project.",
@@ -361,6 +372,7 @@ export const en: Dict = {
         "Material supply and installation for shophouses, homes and construction projects. Materials only or a full contract.",
       ],
     ],
+    quote: "Request an installation quote on WhatsApp",
     team: {
       eyebrow: "Who runs it",
       title: "Run by a civil engineer trained at NTU Singapore.",

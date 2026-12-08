@@ -1,0 +1,98 @@
+---
+import { BRANDS } from "../data/products";
+import {
+  catalogPath,
+  content,
+  DICTS,
+  homePath,
+  HREFLANG,
+  type Lang,
+  LANGS,
+} from "../i18n";
+import Base from "../layouts/Base.astro";
+import { productDetail } from "../lib/templates";
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({
+    params: { catalog: catalogPath(lang).slice(1, -1) },
+    props: { lang },
+  }));
+}
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { t, products } = content(lang);
+---
+
+<Base lang={lang} page="catalog">
+  <header class="wrap catalog-header">
+    <a href={homePath(lang)}>{t.catalog.back}</a>
+    <nav class="langs" aria-label={t.nav.langAria}>
+      {LANGS.map((l) => (
+        <a
+          href={catalogPath(l)}
+          lang={HREFLANG[l]}
+          hreflang={HREFLANG[l]}
+          aria-current={l === lang ? "page" : undefined}
+        >
+          {DICTS[l].langName}
+        </a>
+      ))}
+    </nav>
+  </header>
+  <main class="wrap catalog">
+    <h1>{t.catalog.heading}</h1>
+    <p>{t.catalog.description}</p>
+    <p class="tds-note">{t.catalog.note}</p>
+    {BRANDS.map((brand) => (
+      <section>
+        <h2>{brand}</h2>
+        <div class="cards">
+          {products
+            .filter((p) => p.brand === brand)
+            .map((p) => (
+              <article
+                class="pdetail"
+                set:html={productDetail(p, t, homePath(lang) + "#kontak")}
+              />
+            ))}
+        </div>
+      </section>
+    ))}
+    <a href={homePath(lang) + "#layanan"}>{t.nav.services} · Waterstop Batam</a>
+  </main>
+</Base>
+
+<style>
+  .catalog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+  .catalog {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 2rem 4rem;
+  }
+  .catalog h1 {
+    font-size: clamp(2.4rem, 7vw, 5rem);
+  }
+  .catalog h2 {
+    margin-block: 1.5rem 1rem;
+    font-size: 2rem;
+  }
+  .catalog > p {
+    max-width: 70ch;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+  }
+  article {
+    overflow-wrap: anywhere;
+  }
+</style>

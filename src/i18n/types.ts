@@ -30,6 +30,14 @@ export interface Dict {
   htmlLang: string;
   langName: string; // label in the language picker
   meta: { title: string; desc: string; ogAlt: string };
+  catalog: {
+    title: string;
+    heading: string;
+    description: string;
+    link: string;
+    back: string;
+    note: string;
+  };
   nav: {
     system: string;
     find: string;
@@ -51,6 +59,7 @@ export interface Dict {
     leak: string;
     survey: string;
     product: string;
+    installation: string;
     contractor: string;
     developer: string;
   };
@@ -104,6 +113,7 @@ export interface Dict {
   productText: Record<string, ProductText>;
   services: SecHead & {
     items: [string, string][];
+    quote: string;
     team: {
       eyebrow: string;
       title: string;

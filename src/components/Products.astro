@@ -1,12 +1,12 @@
 ---
 import { BRANDS } from "../data/products";
-import type { Content } from "../i18n";
+import { catalogPath, type Content } from "../i18n";
 import { pad2, productDetail } from "../lib/templates";
 import SectionHead from "./SectionHead.astro";
 interface Props {
   c: Content;
 }
-const { t, products } = Astro.props.c;
+const { lang, t, products } = Astro.props.c;
 const P = t.products;
 ---
 
@@ -19,6 +19,11 @@ const P = t.products;
       h2={P.h2}
       lead={P.lead}
     />
+    <div>
+      <a class="btn" href={catalogPath(lang)}>
+        {t.catalog.link}
+      </a>
+    </div>
     <div class="prod3d">
       <div class="vp" id="pailStage" aria-label={P.stageAria}>
         <canvas id="pailGL" aria-hidden="true"></canvas>

@@ -111,8 +111,9 @@ bun run qa:mobile     # mobile only
 ```
 
 The script builds `waterstop-qa`, serves it on `http://127.0.0.1:8080`, and
-asserts all four Lighthouse categories. Desktop and mobile both check `/`,
-`/en/` and `/zh/`; mobile uses slow-4G throttling. Every run takes three
+asserts all four Lighthouse categories. Desktop and mobile both check the three
+language homepages and their material catalogues at `/produk/`, `/en/products/`
+and `/zh/products/`. Mobile uses slow-4G throttling. Every run takes three
 samples per route and asserts the median, so a single noisy sample cannot fail
 the build.
 

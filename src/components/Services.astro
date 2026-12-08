@@ -1,4 +1,5 @@
 ---
+import { waExt, waLink } from "../data/store";
 import type { Content } from "../i18n";
 import SectionHead from "./SectionHead.astro";
 interface Props {
@@ -40,6 +41,11 @@ const icons = [
           </div>
         </div>
       ))}
+    </div>
+    <div>
+      <a class="btn primary" href={waLink(t.wa.installation)} {...waExt()}>
+        {S.quote}
+      </a>
     </div>
     <div class="team">
       <div class="team-copy">

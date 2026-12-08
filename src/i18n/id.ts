@@ -9,6 +9,15 @@ export const id: Dict = {
     desc: "Toko material waterproofing Mapei & Bondall dan jasa anti bocor di Batam: dak, kamar mandi, kolam, tandon, basement. Ditangani insinyur sipil lulusan NTU.",
     ogAlt: "Waterstop Batam: toko dan jasa waterproofing Mapei & Bondall",
   },
+  catalog: {
+    title: "Katalog Waterproofing Mapei & Bondall di Batam | Waterstop",
+    heading: "Katalog material waterproofing",
+    description:
+      "Bandingkan kegunaan dan spesifikasi produk Mapei dan Bondall di Toko Waterstop, Batam Centre. Tanyakan stok dan harga langsung untuk produk yang Anda pilih.",
+    link: "Lihat katalog Mapei & Bondall",
+    back: "Kembali ke Toko Waterstop",
+    note: "Ikuti lembar data teknis pabrik. Konfirmasikan stok dan ukuran kemasan dengan toko sebelum memesan.",
+  },
   nav: {
     system: "Sistem",
     find: "Cari solusi",
@@ -30,6 +39,8 @@ export const id: Dict = {
     leak: "Halo Waterstop, saya ada masalah bocor di {x}. Bisa dibantu?",
     survey: "Halo Waterstop, saya mau jadwalkan survei untuk {x}.",
     product: "Halo Waterstop, saya mau tanya stok dan harga {x}.",
+    installation:
+      "Halo Waterstop, saya ingin minta penawaran jasa waterproofing. Area yang perlu ditangani: … Perkiraan luas: … m².",
     contractor: "Halo Waterstop, saya kontraktor dan mau minta penawaran.",
     developer:
       "Halo Waterstop, saya mau jadwalkan survei untuk proyek ruko/perumahan.",
@@ -352,6 +363,7 @@ export const id: Dict = {
         "Pasokan material dan aplikasi untuk ruko, rumah tinggal dan proyek konstruksi. Material saja atau borongan.",
       ],
     ],
+    quote: "Minta penawaran jasa via WhatsApp",
     team: {
       eyebrow: "Yang menangani",
       title: "Ditangani langsung oleh insinyur sipil lulusan NTU Singapura.",

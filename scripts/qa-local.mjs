@@ -34,14 +34,14 @@ const profiles = [
     flag: "--desktop",
     config: "unlighthouse.config.ts",
     report: `${reportDir}/ci-desktop.json`,
-    expected: 3,
+    expected: 6,
   },
   {
     name: "mobile",
     flag: "--mobile",
     config: "unlighthouse.mobile.config.ts",
     report: `${reportDir}/ci-mobile.json`,
-    expected: 3,
+    expected: 6,
   },
 ];
 
