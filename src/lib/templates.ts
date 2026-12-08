@@ -11,8 +11,8 @@ export const esc = (s: string) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string,
   );
 
-const waAttrs = (text: string) =>
-  `href="${waLink(text)}"${STORE.wa ? ' target="_blank" rel="noopener"' : ""}`;
+const waAttrs = (text: string, contactHref = "#kontak") =>
+  `href="${STORE.wa ? waLink(text) : esc(contactHref)}"${STORE.wa ? ' target="_blank" rel="noopener"' : ""}`;
 
 export function areaResult(a: LArea, t: Dict, products: LProduct[]): string {
   const tags = (["positif", "negatif", "detail"] as const)
@@ -34,10 +34,14 @@ export function areaResult(a: LArea, t: Dict, products: LProduct[]): string {
 <div class="cta-row"><a class="btn primary sm" ${waAttrs(fill(t.wa.leak, x))}>${esc(t.finder.ctaPrice)}</a><a class="btn sm" ${waAttrs(fill(t.wa.survey, x))}>${esc(t.finder.ctaSurvey)}</a></div>`;
 }
 
-export function productDetail(p: LProduct, t: Dict): string {
+export function productDetail(
+  p: LProduct,
+  t: Dict,
+  contactHref = "#kontak",
+): string {
   return `<span class="badge" style="background:${BADGE[p.brand][0]};color:${BADGE[p.brand][1]}">${p.brand}</span><h3>${esc(p.name)}</h3><span class="type">${esc(p.type)}</span>${p.photo ? `<img class="pphoto" src="${esc(p.photo)}" alt="${esc(p.brand + " " + p.name)}" loading="lazy">` : ""}<p>${esc(p.desc)}</p>
 <dl class="specs">${p.specs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-<div class="cta-row"><a class="btn primary sm" ${waAttrs(fill(t.wa.product, `${p.brand} ${p.name}`))}>${esc(t.products.ctaPrice)}</a></div>`;
+<div class="cta-row"><a class="btn primary sm" aria-label="${esc(t.products.ctaPrice + " · " + p.brand + " " + p.name)}" ${waAttrs(fill(t.wa.product, `${p.brand} ${p.name}`), contactHref)}>${esc(t.products.ctaPrice)}</a></div>`;
 }
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");

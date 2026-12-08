@@ -9,6 +9,15 @@ export const zh: Dict = {
     desc: "Waterstop 位于巴淡岛 Batam Centre，销售马贝 Mapei 与 Bondall 防水材料，承接屋面、卫生间、泳池、水箱和地下室防水工程，由新加坡南洋理工大学土木工程师负责。",
     ogAlt: "Waterstop 巴淡岛：马贝 Mapei 与 Bondall 防水材料及施工",
   },
+  catalog: {
+    title: "巴淡岛马贝 Mapei 与 Bondall 防水材料目录 | Waterstop",
+    heading: "防水材料目录",
+    description:
+      "对比巴淡岛 Batam Centre 的 Waterstop 门店所售马贝 Mapei 和 Bondall 产品的用途与规格，选择产品后即可向门店询问库存和价格。",
+    link: "查看马贝与 Bondall 产品目录",
+    back: "返回 Waterstop 首页",
+    note: "请遵循厂家的技术数据表，订购前向门店确认库存和包装规格。",
+  },
   nav: {
     system: "施工体系",
     find: "查找方案",
@@ -30,6 +39,8 @@ export const zh: Dict = {
     leak: "您好 Waterstop，我的{x}有渗漏问题，可以帮忙吗？",
     survey: "您好 Waterstop，我想预约{x}的现场勘察。",
     product: "您好 Waterstop，我想询问 {x} 的库存和价格。",
+    installation:
+      "您好 Waterstop，我想咨询防水施工报价。需要施工的部位：…… 预计面积：…… 平方米。",
     contractor: "您好 Waterstop，我是承包商，想获取报价。",
     developer: "您好 Waterstop，我想为店屋/住宅项目预约勘察。",
   },
@@ -341,6 +352,7 @@ export const zh: Dict = {
         "为店屋、住宅和建筑工程供应材料并施工。可只供料，也可包工包料。",
       ],
     ],
+    quote: "通过 WhatsApp 咨询施工报价",
     team: {
       eyebrow: "负责人",
       title: "由新加坡南洋理工大学毕业的土木工程师亲自负责。",

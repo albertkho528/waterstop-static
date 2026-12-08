@@ -6,6 +6,7 @@ import Fonts from "../components/Fonts.astro";
 import { PRODUCTS } from "../data/products";
 import { STORE } from "../data/store";
 import {
+  catalogPath,
   DEFAULT_LANG,
   DICTS,
   homePath,
@@ -16,12 +17,16 @@ import {
 
 interface Props {
   lang: Lang;
+  page?: "home" | "catalog";
 }
-const { lang } = Astro.props;
+const { lang, page = "home" } = Astro.props;
 const t = DICTS[lang];
 const site = Astro.site ?? new URL("https://waterstop.id");
 const abs = (path: string) => new URL(path, site).toString();
-const canonical = abs(homePath(lang));
+const pathFor = page === "catalog" ? catalogPath : homePath;
+const canonical = abs(pathFor(lang));
+const title = page === "catalog" ? t.catalog.title : t.meta.title;
+const description = page === "catalog" ? t.catalog.description : t.meta.desc;
 const ogImage = abs(`/og/og-${lang}.png`);
 const OG_LOCALE: Record<Lang, string> = {
   id: "id_ID",
@@ -40,7 +45,7 @@ const business = {
     "PT JMA Waterstop Batam",
   ],
   description: t.meta.desc,
-  url: canonical,
+  url: abs("/"),
   logo: abs("/brand/waterstop-logo-icon-1024.png"),
   image: [abs(storePhoto.src), ogImage],
   telephone: STORE.phoneDisplay.replace(/[\s-]/g, ""),
@@ -105,8 +110,8 @@ const webpage = {
   "@type": "WebPage",
   "@id": canonical + "#webpage",
   url: canonical,
-  name: t.meta.title,
-  description: t.meta.desc,
+  name: title,
+  description,
   inLanguage: t.htmlLang,
   isPartOf: { "@id": abs("/#website") },
   about: { "@id": abs("/#business") },
@@ -114,7 +119,7 @@ const webpage = {
 };
 const jsonLd = {
   "@context": "https://schema.org",
-  "@graph": [business, website, webpage],
+  "@graph": page === "catalog" ? [webpage] : [business, website, webpage],
 };
 ---
 
@@ -127,27 +132,27 @@ const jsonLd = {
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <Fonts />
-    <title>{t.meta.title}</title>
-    <meta name="description" content={t.meta.desc} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#08090b" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/brand/waterstop-logo-icon-1024.png" />
     <link rel="canonical" href={canonical} />
     {LANGS.map((l) => (
-      <link rel="alternate" hreflang={HREFLANG[l]} href={abs(homePath(l))} />
+      <link rel="alternate" hreflang={HREFLANG[l]} href={abs(pathFor(l))} />
     ))}
     <link
       rel="alternate"
       hreflang="x-default"
-      href={abs(homePath(DEFAULT_LANG))}
+      href={abs(pathFor(DEFAULT_LANG))}
     />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Waterstop" />
-    <meta property="og:title" content={t.meta.title} />
-    <meta property="og:description" content={t.meta.desc} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={OG_LOCALE[lang]} />
     {LANGS.filter((l) => l !== lang).map((l) => (
@@ -158,8 +163,8 @@ const jsonLd = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={t.meta.ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={t.meta.title} />
-    <meta name="twitter:description" content={t.meta.desc} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
     <meta name="geo.region" content="ID-RI" />

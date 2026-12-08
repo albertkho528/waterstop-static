@@ -20,6 +20,9 @@ export const HREFLANG: Record<Lang, string> = {
 export const homePath = (lang: Lang) =>
   lang === DEFAULT_LANG ? "/" : `/${lang}/`;
 
+export const catalogPath = (lang: Lang) =>
+  ({ id: "/produk/", en: "/en/products/", zh: "/zh/products/" })[lang];
+
 import type { Product } from "../data/products";
 export interface LProduct extends Product {
   type: string;
