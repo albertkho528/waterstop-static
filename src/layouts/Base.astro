@@ -3,7 +3,6 @@ import "../styles/global.css";
 
 import storePhoto from "../assets/images/proyek/toko.webp";
 import Fonts from "../components/Fonts.astro";
-import { PRODUCTS } from "../data/products";
 import { STORE } from "../data/store";
 import {
   catalogPath,
@@ -34,7 +33,7 @@ const OG_LOCALE: Record<Lang, string> = {
   zh: "zh_CN",
 };
 
-// Structured data for Google: local business + site + product catalogue
+// Structured data for the local business, its services and the website.
 const business = {
   "@type": ["HomeAndConstructionBusiness", "Store"],
   "@id": abs("/#business"),
@@ -79,19 +78,6 @@ const business = {
     contactType: "customer service",
     areaServed: "ID",
     availableLanguage: ["Indonesian", "English", "Chinese"],
-  },
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: t.products.label,
-    itemListElement: PRODUCTS.map((p) => ({
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Product",
-        name: `${p.brand} ${p.name}`,
-        brand: { "@type": "Brand", name: p.brand },
-        description: t.productText[p.name].type,
-      },
-    })),
   },
   makesOffer: t.services.items.map(([name, description]) => ({
     "@type": "Offer",

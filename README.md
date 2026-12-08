@@ -62,7 +62,7 @@ finder (the name in `areas.ts` must match the name in `products.ts` exactly).
 - Each language has its own title, description, `canonical`, `hreflang` (id, en, zh-Hans, x-default) and share image
   (`public/og/og-id.png`, `og-en.png`, `og-zh.png`, 1200×630).
 - `sitemap.xml` is generated automatically at build time, complete with hreflang pairs.
-- Structured data (JSON-LD): local business (address, phone, map, brands, product catalogue, services, service languages),
+- Structured data (JSON-LD): local business (address, phone, map, brands, services, service languages),
   WebSite, WebPage and FAQPage.
 - The main heading (h1) contains the keyword sentence visually hidden (`h1sr` in the language file).
 - Project photos and store photos have alt text per language.
@@ -101,6 +101,8 @@ pre-commit install
 The hook runs format, lint and typecheck before each commit.
 
 ## QA
+
+Run `bun run build && bun test scripts/structured-data.test.mjs` to check the structured data on all six home and catalogue pages.
 
 QA runs locally against the same SWS container used in production:
 
