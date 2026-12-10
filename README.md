@@ -131,9 +131,16 @@ Set `CHROME_PATH` if the system Chrome is not detected.
 
 ## Deploy
 
-Push to `main` → Woodpecker builds the image → Flux image automation updates the
+Push to production `main` on Forgejo → Woodpecker builds the image → Flux image automation updates the
 tag in `deploy/` → Flux rolls the pod.
 
 - Registry: `registry.kudofools.dev/waterstop/waterstop-static`
 - Namespace: `waterstop-static`
 - Domain: `https://waterstop.id`
+
+
+## Production maintenance
+
+- GitHub is a mirror; a GitHub branch or PR is not a deployment. Review and test there, then the maintainer transfers the approved changes to Forgejo.
+- Before deployment, use the pinned Bun toolchain, install from `bun.lock` with `bun install --frozen-lockfile`, and run the build, typecheck, lint and structured-data checks above. Smoke-test catalogues and product and installation quote links in all three languages. Confirm `robots.txt` and `sitemap.xml` still resolve.
+- After deployment, verify the intended image revision in Woodpecker and Flux and repeat the public smoke checks. For an incident, have the deployment owner coordinate with Flux image automation before restoring the last known-good image; otherwise automation can reapply the bad tag. Reconcile the source and image tag before resuming automatic rollout.
