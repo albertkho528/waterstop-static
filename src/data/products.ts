@@ -2,8 +2,9 @@
 // Description text for each product is in src/i18n/{id,en,zh}.ts → `productText`, keyed by product name.
 export type Brand = "Mapei" | "Bondall";
 // Package shape for the 3D model, following the real factory packaging:
-// kit = powder sack + liquid jerrycan (two-component product), sack = sack, pail = pail/drum, roll = roll, bottle = bottle
-export type Shape = "kit" | "sack" | "pail" | "roll" | "bottle";
+// kit = powder sack + liquid jerrycan (two-component product), jerrycan = handled liquid container,
+// sack = sack, pail = pail/drum, roll = roll, bottle = bottle (legacy generic shape)
+export type Shape = "kit" | "sack" | "pail" | "roll" | "jerrycan" | "bottle";
 
 export interface Product {
   brand: Brand;
@@ -64,14 +65,14 @@ export const PRODUCTS: Product[] = [
   { brand: "Mapei", shape: "roll", name: "Mapeband" },
   {
     brand: "Bondall",
-    shape: "bottle",
+    shape: "jerrycan",
     name: "Silasec",
-    pack: { bottle: "2 L" },
+    pack: { can: "2 L" },
   },
   {
     brand: "Bondall",
-    shape: "bottle",
+    shape: "pail",
     name: "Bondcrete",
-    pack: { bottle: "4 L" },
+    pack: { pail: "4 L" },
   },
 ];

@@ -32,8 +32,9 @@ bun run preview
 | Domain (for canonical & SEO)                                          | `site` in `astro.config.mjs`                                                                                                                                 |
 
 Each product's 3D model follows its real package shape (`shape` in `products.ts`): `kit` (sack + jerrycan
-for two-component products), `sack`, `pail`, `roll`, `bottle`. Labels on the models are drawn from the product
-name, not copies of the factory packaging design. For the closest match to the real thing, use your own
+for two-component products), `jerrycan`, `sack`, `pail`, `roll`, `bottle` (legacy generic shape). Labels on the
+models are redrawn from product data with colours and visual motifs based on real packaging references; they are
+not exact copies of the factory artwork. For the closest match to the real thing, use your own
 product photos (`photo`).
 
 New products automatically appear on the 3D shelf and in the product list, and can be used in the solution

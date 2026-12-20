@@ -1603,6 +1603,19 @@ nav.links a,
   }
 }
 
+@media (max-width: 600px) {
+  .btn {
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  .cta-row .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
 /* real product photo (when set in products.ts) */
 .pphoto {
   display: block;

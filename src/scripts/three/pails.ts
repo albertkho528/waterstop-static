@@ -1,6 +1,9 @@
 // Rotating product shelf. Each model's shape follows the real factory packaging:
-// two-component kit (sack + jerrycan), sack, pail, roll, bottle. Labels are drawn ourselves (not the real factory design).
+// two-component kit (sack + jerrycan), sack, jerrycan, pail, roll, bottle. Labels are drawn ourselves (not the real factory design).
 // If `photo` is set in products.ts, the real product photo is used instead.
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
 import { type Product, PRODUCTS } from "../../data/products";
 import { $, hooks, lerp, state } from "../state";
 import { selectProduct } from "../ui";
@@ -42,6 +45,21 @@ export function initPails() {
     return;
   }
 
+  // A neutral studio environment gives plastic lids, coated paper and metal handles
+  // distinct reflections without changing the site's blueprint lighting.
+  const pmrem = new THREE.PMREMGenerator(S.renderer);
+  const room = new RoomEnvironment();
+  S.scene.environment = pmrem.fromScene(room, 0.04, 0.1, 100, {
+    size: 64,
+  }).texture;
+  S.scene.environmentIntensity = 0.38;
+  S.renderer.toneMappingExposure = 0.9;
+  // Keep the front label in focus even when the viewport changes aspect ratio.
+  const fog = new THREE.Fog(0x101923, 7, 14);
+  S.scene.fog = fog;
+  room.dispose();
+  pmrem.dispose();
+
   const fonts = resolveFontFamilies();
   const N = PRODUCTS.length,
     STEP = (Math.PI * 2) / N,
@@ -80,62 +98,277 @@ export function initPails() {
       ? { bg: "#0b5fb4", fg: "#ffffff", acc: "#8fdcf5" }
       : { bg: "#e9ecee", fg: "#121417", acc: "#0b5fb4" };
 
-  /** Wrap-around label for pail, roll, bottle (centre of the texture = front side). */
+  function mapeiMark(
+    g: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    scale: number,
+    color = "#0b5fb4",
+  ) {
+    g.save();
+    g.translate(x, y);
+    g.scale(scale, scale);
+    g.strokeStyle = color;
+    g.fillStyle = color;
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(-115, 18);
+    g.lineTo(-75, -28);
+    g.lineTo(-35, 18);
+    g.closePath();
+    g.stroke();
+    g.beginPath();
+    g.arc(-75, 4, 13, 0, Math.PI * 2);
+    g.stroke();
+    g.font = `900 58px ${fonts.display}, Impact, sans-serif`;
+    g.textAlign = "left";
+    g.fillText("MAPEI", -24, 22);
+    g.restore();
+  }
+
+  function mosaic(g: CanvasRenderingContext2D, w: number, h: number) {
+    const cubeColors = ["#ef4438", "#f3ca29", "#2c9b62", "#72519b", "#e67632"];
+    g.save();
+    g.strokeStyle = "rgba(255,255,255,.82)";
+    g.lineWidth = 4;
+    for (let i = 0; i < 4; i++) {
+      g.beginPath();
+      g.arc(w * 0.35, h + 18, 52 + i * 22, Math.PI, Math.PI * 2);
+      g.stroke();
+    }
+    for (let i = 0; i < 15; i++) {
+      const x = w * 0.2 + ((i * 67) % Math.round(w * 0.72));
+      const y = h - 18 - ((i * 31) % 76);
+      const size = 24 + (i % 3) * 9;
+      g.save();
+      g.translate(x, y);
+      g.rotate(((i % 5) - 2) * 0.1);
+      g.fillStyle = cubeColors[i % cubeColors.length];
+      g.strokeStyle = "rgba(255,255,255,.9)";
+      g.lineWidth = 2;
+      g.fillRect(-size / 2, -size / 2, size, size);
+      g.strokeRect(-size / 2, -size / 2, size, size);
+      g.restore();
+    }
+    g.restore();
+  }
+
+  /** Wrap-around artwork based on the real pail and roll packaging. */
   function wrapLabel(p: Product, sub?: string) {
-    const c = colors(p);
     return ctex(1024, 330, (g, w, h) => {
+      g.textAlign = "center";
+      if (p.name === "Bondcrete") {
+        g.fillStyle = "#173d2a";
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = "#101312";
+        g.fillRect(0, 0, w, 66);
+        g.fillRect(0, h - 46, w, 46);
+        g.strokeStyle = "#e9ede7";
+        g.lineWidth = 3;
+        g.strokeRect(8, 8, w - 16, h - 16);
+        g.fillStyle = "#c9282f";
+        g.beginPath();
+        g.roundRect(w / 2 - 92, 12, 184, 52, 8);
+        g.fill();
+        g.fillStyle = "#ffffff";
+        g.font = `700 34px ${fonts.mono}, monospace`;
+        g.fillText("bondall", w / 2, 49);
+        g.beginPath();
+        g.moveTo(w / 2 - 260, 105);
+        g.quadraticCurveTo(w / 2, 55, w / 2 + 260, 105);
+        g.lineTo(w / 2 + 235, 190);
+        g.quadraticCurveTo(w / 2, 140, w / 2 - 235, 190);
+        g.closePath();
+        g.fill();
+        g.fillStyle = "#111512";
+        g.font = `900 76px ${fonts.display}, Impact, sans-serif`;
+        g.fillText("BONDCRETE", w / 2, 160, 300);
+        g.fillStyle = "#ffffff";
+        g.font = `700 24px ${fonts.mono}, monospace`;
+        g.fillText("UNIVERSAL BONDING & SEALING AGENT", w / 2, 229, 520);
+        g.font = `500 20px ${fonts.mono}, monospace`;
+        g.fillText(`THE SOLUTION IS BONDALL · ${sub ?? ""}`, w / 2, h - 15);
+        return;
+      }
+      if (p.name === "Aquaflex Roof 77") {
+        g.fillStyle = "#f4f5f1";
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = "#0875ba";
+        g.fillRect(0, 0, w, 158);
+        g.fillStyle = "#d9e6ef";
+        g.fillRect(0, 158, w, 5);
+        g.textAlign = "left";
+        mapeiMark(g, w / 2 - 154, 45, 0.4, "#ffffff");
+        g.textAlign = "center";
+        g.fillStyle = "#ffffff";
+        g.font = `italic 900 64px ${fonts.display}, Impact, sans-serif`;
+        g.fillText("Aquaflex", w / 2, 88, 330);
+        g.fillStyle = "#d92f36";
+        g.strokeStyle = "#ffffff";
+        g.lineWidth = 5;
+        g.font = `italic 900 58px ${fonts.display}, Impact, sans-serif`;
+        g.strokeText("Roof 77", w / 2, 148, 270);
+        g.fillText("Roof 77", w / 2, 148, 270);
+        // Simple roof-and-foliage illustration echoes the factory label without a photo card.
+        g.fillStyle = "#386c3b";
+        for (let i = 0; i < 18; i++) {
+          g.beginPath();
+          g.arc((i * 71) % w, 210 + (i % 3) * 10, 47, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.fillStyle = "#e8e5d9";
+        g.fillRect(w / 2 - 180, 188, 360, 78);
+        g.fillStyle = "#faf9ef";
+        g.beginPath();
+        g.moveTo(w / 2 - 225, 202);
+        g.lineTo(w / 2, 158);
+        g.lineTo(w / 2 + 225, 202);
+        g.closePath();
+        g.fill();
+        g.fillStyle = "#263b48";
+        g.fillRect(w / 2 - 28, 214, 56, 52);
+        g.fillStyle = "#0b5fb4";
+        g.font = `700 22px ${fonts.mono}, monospace`;
+        g.fillText(
+          `READY-TO-USE FLEXIBLE ROOF MEMBRANE · ${sub ?? ""}`,
+          w / 2,
+          h - 18,
+          365,
+        );
+        return;
+      }
+      const c = colors(p);
       g.fillStyle = c.bg;
       g.fillRect(0, 0, w, h);
-      g.fillStyle =
-        p.brand === "Mapei" ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.05)";
+      g.fillStyle = "rgba(255,255,255,.08)";
       for (let x = 0; x < w; x += 18) g.fillRect(x, 0, 2, h);
-      g.fillStyle = c.acc;
-      g.fillRect(0, h - 34, w, 10);
-      g.fillRect(0, 22, w, 6);
-      g.textAlign = "center";
+      if (p.brand === "Mapei") mapeiMark(g, w / 2, 54, 0.65, "#ffffff");
+      else {
+        g.fillStyle = c.fg;
+        g.font = `700 36px ${fonts.mono}, monospace`;
+        g.fillText(p.brand, w / 2, 60);
+      }
       g.fillStyle = c.fg;
-      g.font = `700 30px ${fonts.mono}, monospace`;
-      g.fillText(p.brand.toUpperCase(), w / 2, 74);
-      nameLines(g, p.name, w / 2, 150, 190, 300, 104, 78);
+      nameLines(g, p.name, w / 2, 168, 190, 430, 104, 78);
       g.font = `500 20px ${fonts.mono}, monospace`;
-      g.globalAlpha = 0.8;
       g.fillText(
-        sub ? `WATERPROOFING · ${sub}` : "WATERPROOFING",
+        p.name === "Mapeband" ? "ELASTIC WATERPROOFING TAPE" : (sub ?? ""),
         w / 2,
-        h - 52,
+        h - 48,
       );
-      g.globalAlpha = 1;
+      g.fillStyle = c.acc;
+      g.fillRect(0, h - 28, w, 8);
     });
   }
-  /** Flat label for the front face of a sack / jerrycan. */
+
+  /** Front-face artwork for sacks and liquid-component jerrycans. */
   function flatLabel(p: Product, sub: string, compact = false) {
-    const c = colors(p);
+    if (p.brand === "Bondall") {
+      return ctex(512, 512, (g, w, h) => {
+        g.fillStyle = "#101415";
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = "#c9232c";
+        g.beginPath();
+        g.roundRect(w / 2 - 105, 28, 210, 66, 8);
+        g.fill();
+        g.fillStyle = "#ffffff";
+        g.textAlign = "center";
+        g.font = `700 42px ${fonts.mono}, monospace`;
+        g.fillText("bondall", w / 2, 75);
+        g.fillStyle = "#7ca9c2";
+        g.fillRect(48, 120, w - 96, 210);
+        g.fillStyle = "#f2f0e7";
+        g.beginPath();
+        g.moveTo(100, 245);
+        g.lineTo(256, 135);
+        g.lineTo(412, 245);
+        g.lineTo(412, 320);
+        g.lineTo(100, 320);
+        g.closePath();
+        g.fill();
+        g.fillStyle = "#31434a";
+        for (const x of [155, 256, 357]) g.fillRect(x - 22, 230, 44, 70);
+        g.fillStyle = "#c9232c";
+        g.beginPath();
+        g.moveTo(66, 210);
+        g.quadraticCurveTo(256, 150, 446, 210);
+        g.lineTo(430, 300);
+        g.quadraticCurveTo(256, 240, 82, 300);
+        g.closePath();
+        g.fill();
+        g.fillStyle = "#ffffff";
+        g.font = `900 74px ${fonts.display}, Impact, sans-serif`;
+        g.fillText(p.name.toUpperCase(), w / 2, 258, 340);
+        g.font = `700 22px ${fonts.mono}, monospace`;
+        if (p.name === "Silasec")
+          g.fillText("PERMANENT WATERPROOFER", w / 2, 365);
+        g.font = `500 26px ${fonts.mono}, monospace`;
+        g.fillText(`THE SOLUTION IS BONDALL · ${sub}`, w / 2, 454);
+      });
+    }
     return ctex(512, compact ? 512 : 680, (g, w, h) => {
-      g.fillStyle = compact ? "#f1f3f4" : "#eef0f1";
+      const is88 = p.name === "Planiseal 88";
+      g.fillStyle = is88 ? "#0879bb" : "#f4f4ef";
       g.fillRect(0, 0, w, h);
-      // brand band at the top
-      const band = compact ? 120 : 170;
-      g.fillStyle = c.bg === "#e9ecee" ? "#121417" : c.bg;
-      g.fillRect(0, 0, w, band);
-      g.fillStyle = c.acc;
-      g.fillRect(0, band, w, 10);
-      g.textAlign = "center";
-      g.fillStyle = "#ffffff";
-      g.font = `700 ${compact ? 34 : 40}px ${fonts.mono}, monospace`;
-      g.fillText(p.brand.toUpperCase(), w / 2, band * 0.62);
-      g.fillStyle = "#121417";
-      if (compact) {
-        g.font = `900 120px ${fonts.display}, Impact, sans-serif`;
-        g.fillText("B", w / 2, 300);
-        g.font = `700 46px ${fonts.mono}, monospace`;
-        g.fillText(sub, w / 2, 400);
+      if (is88) {
+        g.fillStyle = "#159447";
+        g.fillRect(0, 0, w, 44);
       } else {
-        nameLines(g, p.name, w / 2, 300, 340, 440, 120, 92);
-        g.font = `700 64px ${fonts.mono}, monospace`;
-        g.fillText(sub, w / 2, h - 120);
-        g.fillStyle = c.bg === "#e9ecee" ? "#121417" : c.bg;
-        g.fillRect(0, h - 40, w, 40);
+        g.fillStyle = "#0874ba";
+        g.fillRect(24, compact ? 104 : 170, w - 48, h - (compact ? 124 : 190));
       }
+      mapeiMark(
+        g,
+        w / 2,
+        compact ? 54 : 95,
+        compact ? 0.92 : 1.16,
+        is88 ? "#ffffff" : "#0b5fb4",
+      );
+      g.textAlign = "center";
+      const nameColor = p.name === "Mapelastic" || is88 ? "#159447" : "#202326";
+      g.fillStyle = nameColor;
+      g.strokeStyle = "rgba(255,255,255,.92)";
+      g.lineWidth = compact ? 3 : 5;
+      const lines = p.name.toUpperCase().split(" ");
+      const fontSize = compact ? 64 : 82;
+      g.font = `italic 900 ${fontSize}px ${fonts.display}, Impact, sans-serif`;
+      lines.forEach((line, i) => {
+        const y = (compact ? 211 : 307) + i * fontSize * 0.96;
+        g.strokeText(line, w / 2, y, w - 52);
+        g.fillText(line, w / 2, y, w - 52);
+      });
+      g.fillStyle = "#ffffff";
+      g.font = `700 ${compact ? 24 : 28}px ${fonts.mono}, monospace`;
+      g.fillText(
+        is88
+          ? "OSMOTIC WATERPROOFING MORTAR"
+          : "FLEXIBLE CEMENTITIOUS WATERPROOFING",
+        w / 2,
+        compact ? 314 : 438,
+        w - 62,
+      );
+      if (p.shape === "kit" && sub !== "COMP. A") {
+        g.fillStyle = "#ffffff";
+        g.beginPath();
+        g.roundRect(w - 138, compact ? 108 : 180, 108, 38, 5);
+        g.fill();
+        g.fillStyle = "#0b5fb4";
+        g.font = `700 20px ${fonts.mono}, monospace`;
+        g.fillText(
+          compact ? "COMP. B" : "COMP. A",
+          w - 84,
+          compact ? 134 : 206,
+        );
+      }
+      mosaic(g, w, h - (compact ? 20 : 34));
+      if (!sub) return;
+      g.fillStyle = "rgba(255,255,255,.94)";
+      g.beginPath();
+      g.roundRect(w / 2 - 82, h - 108, 164, 44, 6);
+      g.fill();
+      g.fillStyle = "#171a1c";
+      g.font = `700 ${compact ? 25 : 30}px ${fonts.mono}, monospace`;
+      g.fillText(sub, w / 2, h - 75);
     });
   }
   function nameLines(
@@ -169,53 +402,204 @@ export function initPails() {
     );
   }
 
-  /** Pillow-shaped sack: a box whose front/back faces are puffed out. */
+  /** Pillow-shaped coated-paper sack with puffed walls and heat-sealed ends. */
   function sack(
     label: THREE.MeshStandardMaterial,
     w = 1.1,
     h = 1.45,
     d = 0.46,
   ) {
-    const geo = new THREE.BoxGeometry(w, h, d, 18, 18, 6);
+    const g = new THREE.Group();
+    const geo = new THREE.BoxGeometry(w, h, d, 24, 24, 8);
     const pos = geo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i) / (w / 2),
         y = pos.getY(i) / (h / 2),
         z = pos.getZ(i);
-      const pinch = (1 - 0.55 * x * x) * (1 - 0.7 * Math.pow(Math.abs(y), 6));
-      pos.setZ(i, z * pinch);
-      pos.setX(i, pos.getX(i) * (1 - 0.06 * Math.pow(Math.abs(y), 4)));
+      const belly = 1 + 0.22 * (1 - x * x) * (1 - y * y);
+      const pinch = (1 - 0.48 * x * x) * (1 - 0.68 * Math.pow(Math.abs(y), 6));
+      pos.setZ(i, z * pinch * belly);
+      pos.setX(i, pos.getX(i) * (1 - 0.075 * Math.pow(Math.abs(y), 4)));
     }
     geo.computeVertexNormals();
-    const paper = std({ color: 0xe7e9ea, roughness: 0.85 });
-    // BoxGeometry face order: +x, -x, +y, -y, +z, -z — label on -z (front side after rotation)
-    const m = new THREE.Mesh(geo, [paper, paper, paper, paper, paper, label]);
-    m.position.y = h / 2 + FLOOR;
-    return m;
+    const paper = std({ color: 0xe9e8df, roughness: 0.88, metalness: 0 });
+    label.roughness = 0.82;
+    // BoxGeometry face order: +x, -x, +y, -y, +z, -z — artwork on the local -z face.
+    const body = new THREE.Mesh(geo, [
+      paper,
+      paper,
+      paper,
+      paper,
+      paper,
+      label,
+    ]);
+    body.position.y = h / 2;
+    g.add(body);
+    const seamGeo = new RoundedBoxGeometry(w * 0.86, 0.045, d * 0.64, 2, 0.012);
+    for (const y of [0.03, h - 0.03]) {
+      const seam = new THREE.Mesh(seamGeo, paper);
+      seam.position.y = y;
+      g.add(seam);
+    }
+    const foldMat = std({ color: 0xc9c9c0, roughness: 0.95 });
+    for (const side of [-1, 1]) {
+      const fold = new THREE.Mesh(
+        new THREE.BoxGeometry(0.012, h * 0.78, d * 0.42),
+        foldMat,
+      );
+      fold.position.set(side * w * 0.47, h * 0.51, 0);
+      g.add(fold);
+    }
+    g.position.y = FLOOR;
+    return g;
   }
-  /** Liquid jerrycan with handle and cap. */
-  function jerrycan(label: THREE.MeshStandardMaterial) {
-    const g = new THREE.Group(),
-      body = std({ color: 0xf2f4f5, roughness: 0.35 });
-    const box = new THREE.Mesh(
-      new THREE.BoxGeometry(0.62, 0.82, 0.42, 1, 1, 1),
-      [body, body, body, body, body, label],
-    );
-    box.position.y = 0.41;
-    g.add(box);
-    const handle = new THREE.Mesh(
-      new THREE.TorusGeometry(0.15, 0.04, 10, 24, Math.PI),
+
+  /** Rounded liquid jerrycan with an integrated closed handle, neck and ribbed cap. */
+  function jerrycan(
+    label: THREE.MeshStandardMaterial,
+    bodyColor = 0x0b447f,
+    capColor = 0xf2f2e9,
+  ) {
+    const g = new THREE.Group();
+    const body = std({ color: bodyColor, roughness: 0.3, metalness: 0.02 });
+    const shell = new THREE.Mesh(
+      new RoundedBoxGeometry(0.72, 0.82, 0.48, 5, 0.075),
       body,
     );
-    handle.position.set(-0.08, 0.84, 0);
-    g.add(handle);
-    const cap = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.08, 0.1, 24),
-      std({ color: 0x0b5fb4 }),
+    shell.position.y = 0.42;
+    g.add(shell);
+    const shoulder = new THREE.Mesh(
+      new RoundedBoxGeometry(0.61, 0.15, 0.43, 4, 0.055),
+      body,
     );
-    cap.position.set(0.2, 0.87, 0);
+    shoulder.position.set(-0.025, 0.78, 0);
+    g.add(shoulder);
+    const handle = new THREE.Mesh(
+      new THREE.TorusGeometry(0.18, 0.052, 12, 40),
+      body,
+    );
+    handle.scale.set(1.25, 0.65, 1);
+    handle.position.set(-0.095, 0.91, 0);
+    g.add(handle);
+    const neck = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.085, 0.095, 0.1, 32),
+      body,
+    );
+    neck.position.set(0.225, 0.865, 0);
+    g.add(neck);
+    const capMat = std({ color: capColor, roughness: 0.4 });
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.098, 0.098, 0.11, 32),
+      capMat,
+    );
+    cap.position.set(0.225, 0.945, 0);
     g.add(cap);
+    const capRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.098, 0.009, 6, 32),
+      capMat,
+    );
+    capRim.rotation.x = Math.PI / 2;
+    capRim.position.set(0.225, 0.9, 0);
+    g.add(capRim);
+    for (const side of [-1, 1]) {
+      const rib = new THREE.Mesh(
+        new RoundedBoxGeometry(0.022, 0.58, 0.018, 2, 0.007),
+        body,
+      );
+      rib.position.set(side * 0.325, 0.42, -0.242);
+      g.add(rib);
+    }
+    label.roughness = 0.48;
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(0.53, 0.52), label);
+    front.position.set(0, 0.42, -0.247);
+    front.rotation.y = Math.PI;
+    g.add(front);
     g.position.y = FLOOR;
+    return g;
+  }
+
+  /** Tapered pail with separate label sleeve, rolled rims, lid and wire handle. */
+  function pail(label: THREE.MeshStandardMaterial, p: Product) {
+    const g = new THREE.Group();
+    const bondall = p.brand === "Bondall";
+    const bodyMat = std({
+      color: bondall ? 0xe8e9e2 : 0xf0f1ed,
+      roughness: 0.36,
+    });
+    const lidMat = std({
+      color: bondall ? 0x750d15 : 0x062c68,
+      roughness: 0.27,
+    });
+    const rimMat = std({
+      color: bondall ? 0xd8ddd7 : 0xd9dcd8,
+      roughness: 0.38,
+    });
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.7, 0.61, 1.24, 64),
+      bodyMat,
+    );
+    g.add(body);
+    label.roughness = 0.52;
+    const sleeve = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.685, 0.622, 0.87, 64, 1, true),
+      label,
+    );
+    sleeve.position.y = -0.085;
+    g.add(sleeve);
+    const lid = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.755, 0.745, 0.13, 64),
+      lidMat,
+    );
+    lid.position.y = 0.675;
+    g.add(lid);
+    for (const [radius, tube, y, material] of [
+      [0.73, 0.026, 0.59, rimMat],
+      [0.72, 0.018, 0.735, lidMat],
+      [0.615, 0.018, -0.615, rimMat],
+    ] as const) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, tube, 8, 64),
+        material,
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = y;
+      g.add(ring);
+    }
+    const handleMat = std({
+      color: 0xb8c0c4,
+      roughness: 0.25,
+      metalness: 0.78,
+    });
+    const handle = new THREE.Mesh(
+      new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-0.72, 0, 0),
+          new THREE.Vector3(-0.8, 0.26, 0),
+          new THREE.Vector3(-0.7, 0.51, 0),
+          new THREE.Vector3(0, 0.78, 0),
+          new THREE.Vector3(0.7, 0.51, 0),
+          new THREE.Vector3(0.8, 0.26, 0),
+          new THREE.Vector3(0.72, 0, 0),
+        ]),
+        48,
+        0.018,
+        8,
+        false,
+      ),
+      handleMat,
+    );
+    handle.position.y = 0.43;
+    handle.rotation.x = -0.18;
+    g.add(handle);
+    for (const side of [-1, 1]) {
+      const pivot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.045, 0.06, 16),
+        rimMat,
+      );
+      pivot.rotation.z = Math.PI / 2;
+      pivot.position.set(side * 0.69, 0.43, 0);
+      g.add(pivot);
+    }
     return g;
   }
 
@@ -228,11 +612,16 @@ export function initPails() {
     g.fillStyle = gr;
     g.fillRect(0, 0, w, h);
   });
+  const redrawLabels: (() => void)[] = [];
   const items: Item[] = PRODUCTS.map((p, i) => {
     const g = new THREE.Group();
     const labels: Mat[] = [];
-    const L = (tex: THREE.Texture) => {
-      const m = std({ map: tex });
+    const label = (draw: () => THREE.Texture) => {
+      const m = std({ map: draw() });
+      redrawLabels.push(() => {
+        m.map?.dispose();
+        m.map = draw();
+      });
       labels.push(m);
       return m;
     };
@@ -265,57 +654,38 @@ export function initPails() {
         S.kick();
       });
     } else if (p.shape === "kit") {
-      const s = sack(L(flatLabel(p, p.pack?.sack ?? "")));
+      const s = sack(label(() => flatLabel(p, p.pack?.sack ?? "")));
       s.position.x = -0.3;
       s.rotation.y = 0.12;
       g.add(s);
-      const c = jerrycan(L(flatLabel(p, p.pack?.can ?? "", true)));
+      const c = jerrycan(
+        label(() => flatLabel(p, p.pack?.can ?? "", true)),
+        p.name === "Planiseal 123" ? 0xe3e5df : 0x0b447f,
+      );
+      c.scale.setScalar(1.08);
       c.position.set(0.6, c.position.y, -0.2);
       c.rotation.y = -0.25;
       g.add(c);
     } else if (p.shape === "sack") {
-      g.add(sack(L(flatLabel(p, p.pack?.sack ?? ""))));
+      g.add(sack(label(() => flatLabel(p, p.pack?.sack ?? ""))));
     } else if (p.shape === "pail") {
-      const lab = L(wrapLabel(p, p.pack?.pail));
-      const mapei = p.brand === "Mapei",
-        capC = mapei ? 0x0a4f96 : 0xd8dde1,
-        rimC = mapei ? 0x083f78 : 0xbfc6cb;
       g.add(
-        new THREE.Mesh(
-          new THREE.CylinderGeometry(0.72, 0.62, 1.3, 64, 1, true),
-          lab,
+        pail(
+          label(() => wrapLabel(p, p.pack?.pail)),
+          p,
         ),
       );
-      const bot = new THREE.Mesh(
-        new THREE.CircleGeometry(0.62, 48),
-        std({ color: rimC }),
+      yOff = FLOOR + 0.62;
+    } else if (p.shape === "jerrycan") {
+      const can = jerrycan(
+        label(() => flatLabel(p, p.pack?.can ?? "", true)),
+        0x697373,
+        0x8f121b,
       );
-      bot.rotation.x = Math.PI / 2;
-      bot.position.y = -0.65;
-      g.add(bot);
-      const lid = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.76, 0.76, 0.12, 64),
-        std({ color: capC }),
-      );
-      lid.position.y = 0.71;
-      g.add(lid);
-      const rim = new THREE.Mesh(
-        new THREE.TorusGeometry(0.73, 0.03, 10, 64),
-        std({ color: rimC }),
-      );
-      rim.rotation.x = Math.PI / 2;
-      rim.position.y = 0.5;
-      g.add(rim);
-      const handle = new THREE.Mesh(
-        new THREE.TorusGeometry(0.7, 0.022, 8, 48, Math.PI),
-        std({ color: 0x9aa3aa, metalness: 0.6, roughness: 0.3 }),
-      );
-      handle.position.y = 0.72;
-      handle.rotation.x = -0.25;
-      g.add(handle);
-      yOff = FLOOR + 0.65;
+      can.scale.setScalar(1.22);
+      g.add(can);
     } else if (p.shape === "roll") {
-      const lab = L(wrapLabel(p));
+      const lab = label(() => wrapLabel(p));
       g.add(
         new THREE.Mesh(
           new THREE.CylinderGeometry(0.75, 0.75, 0.55, 64, 1, true),
@@ -337,7 +707,7 @@ export function initPails() {
       );
       yOff = FLOOR + 0.275;
     } else {
-      const lab = L(wrapLabel(p, p.pack?.bottle));
+      const lab = label(() => wrapLabel(p, p.pack?.bottle));
       const body = new THREE.Mesh(
         new THREE.CylinderGeometry(0.5, 0.5, 1.15, 64, 1, true),
         lab,
@@ -403,9 +773,11 @@ export function initPails() {
     S.kick();
   };
   S.fit = (a) => {
-    const k = a < 1.2 ? 1.25 / a : 1;
+    const k = Math.max(1, 1.1 / a);
     S.camera.position.set(0, 2.3 * k, R + 6.6 * k);
-    S.camera.lookAt(0, 0.2, R - 1.8);
+    S.camera.lookAt(0, -0.12, R - 1.8);
+    fog.near = 6.6 * k + 0.5;
+    fog.far = fog.near + R * 2.4;
   };
   S.frame = (dt) => {
     if (!dragging) ringRot = lerp(ringRot, target, Math.min(1, dt * 5));
@@ -459,33 +831,7 @@ export function initPails() {
   // Redraw only if the labels were drawn before the webfonts finished loading.
   if (document.fonts?.status === "loading") {
     document.fonts.ready.then(() => {
-      items.forEach((it, i) => {
-        const p = PRODUCTS[i];
-        if (p.photo) return;
-        const fresh =
-          p.shape === "kit"
-            ? [
-                flatLabel(p, p.pack?.sack ?? ""),
-                flatLabel(p, p.pack?.can ?? "", true),
-              ]
-            : p.shape === "sack"
-              ? [flatLabel(p, p.pack?.sack ?? "")]
-              : [
-                  wrapLabel(
-                    p,
-                    p.shape === "pail"
-                      ? p.pack?.pail
-                      : p.shape === "bottle"
-                        ? p.pack?.bottle
-                        : undefined,
-                  ),
-                ];
-        it.labels.forEach((m, j) => {
-          m.map?.dispose();
-          m.map = fresh[j];
-          m.needsUpdate = true;
-        });
-      });
+      for (const redraw of redrawLabels) redraw();
       S.kick();
     });
   }
