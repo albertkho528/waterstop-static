@@ -105,7 +105,7 @@ The hook runs format, lint and typecheck before each commit.
 
 Run `bun run build && bun test scripts/structured-data.test.mjs` to check the structured data on all six home and catalogue pages.
 
-QA runs locally against the same SWS container used in production:
+QA runs locally against the portable SWS container:
 
 ```bash
 bun run qa            # desktop + mobile
@@ -132,9 +132,13 @@ Set `CHROME_PATH` if the system Chrome is not detected.
 
 ## Deploy
 
-Push to `main` → Woodpecker builds the image → Flux image automation updates the
-tag in `deploy/` → Flux rolls the pod.
+Production is hosted on Cloudflare Pages (`waterstop-static`) and connected directly to the GitHub repository.
 
-- Registry: `registry.kudofools.dev/waterstop/waterstop-static`
-- Namespace: `waterstop-static`
-- Domain: `https://waterstop.id`
+- Production branch: `main` (automatic builds and deployments on push).
+- Build command: `bun run build && bun test scripts/structured-data.test.mjs`.
+- Build output: `dist/`.
+- Build environment: Bun 1.4.4.
+- Production: `https://waterstop.id` (`www.waterstop.id` redirects to the canonical domain).
+- Pages URL: `https://waterstop-static.pages.dev/`.
+
+A successful build and structured-data checks are required before a new Pages deployment is published. The portable Dockerfile remains available for local QA. The legacy Kubernetes deployment manifests are not used by Cloudflare Pages; no external container registry or Forgejo mirror is required for this website.
