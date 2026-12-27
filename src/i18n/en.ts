@@ -37,7 +37,8 @@ export const en: Dict = {
   layer: "Layer",
   wa: {
     default: "Hi Waterstop, I have a question about waterproofing.",
-    leak: "Hi Waterstop, I have a leak in my {x}. Can you help?",
+    materials:
+      "Hi Waterstop, could you confirm stock and pricing for {products}? The project area is {x}.",
     survey: "Hi Waterstop, I'd like to book a survey for my {x}.",
     product: "Hi Waterstop, I'd like to ask about stock and price for {x}.",
     installation:

@@ -36,7 +36,8 @@ export const zh: Dict = {
   layer: "层",
   wa: {
     default: "您好 Waterstop，我想咨询防水问题。",
-    leak: "您好 Waterstop，我的{x}有渗漏问题，可以帮忙吗？",
+    materials:
+      "您好 Waterstop，我想咨询用于{x}的材料（{products}）的库存和价格。",
     survey: "您好 Waterstop，我想预约{x}的现场勘察。",
     product: "您好 Waterstop，我想询问 {x} 的库存和价格。",
     installation:

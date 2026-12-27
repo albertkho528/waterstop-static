@@ -28,10 +28,12 @@ export function areaResult(a: LArea, t: Dict, products: LProduct[]): string {
     })
     .join("");
   const x = a.title.toLowerCase();
+  const materials = a.sys.map(([name]) => name).join(", ");
+  const quote = fill(t.wa.materials, x).replace("{products}", materials);
   return `<h3>${esc(a.title)}</h3><div class="pressure">${tags}</div><p class="why">${esc(a.why)}</p>
 <div><div class="mini-h">${esc(t.finder.sysHead)}</div><ul class="sys">${sys}</ul></div>
 <div><div class="mini-h">${esc(t.finder.stepsHead)}</div><ol class="steps">${a.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div>
-<div class="cta-row"><a class="btn primary sm" ${waAttrs(fill(t.wa.leak, x))}>${esc(t.finder.ctaPrice)}</a><a class="btn sm" ${waAttrs(fill(t.wa.survey, x))}>${esc(t.finder.ctaSurvey)}</a></div>`;
+<div class="cta-row"><a class="btn primary sm" ${waAttrs(quote)}>${esc(t.finder.ctaPrice)}</a><a class="btn sm" ${waAttrs(fill(t.wa.survey, x))}>${esc(t.finder.ctaSurvey)}</a></div>`;
 }
 
 export function productDetail(

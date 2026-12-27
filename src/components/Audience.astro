@@ -1,15 +1,15 @@
 ---
 import { waExt, waLink } from "../data/store";
-import type { Content } from "../i18n";
+import { catalogPath, type Content } from "../i18n";
 import SectionHead from "./SectionHead.astro";
 interface Props {
   c: Content;
 }
-const { t } = Astro.props.c;
+const { lang, t } = Astro.props.c;
 const A = t.audience;
 const links = [
   { href: "#cari" },
-  { href: "#produk" },
+  { href: catalogPath(lang) },
   { href: waLink(t.wa.contractor), ...waExt() },
   { href: waLink(t.wa.developer), ...waExt() },
 ];

@@ -36,7 +36,8 @@ export const id: Dict = {
   layer: "Lapisan",
   wa: {
     default: "Halo Waterstop, saya mau tanya soal waterproofing.",
-    leak: "Halo Waterstop, saya ada masalah bocor di {x}. Bisa dibantu?",
+    materials:
+      "Halo Waterstop, saya ingin mengecek stok dan harga {products} untuk {x}.",
     survey: "Halo Waterstop, saya mau jadwalkan survei untuk {x}.",
     product: "Halo Waterstop, saya mau tanya stok dan harga {x}.",
     installation:

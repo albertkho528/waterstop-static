@@ -56,7 +56,7 @@ export interface Dict {
   layer: string;
   wa: {
     default: string;
-    leak: string;
+    materials: string;
     survey: string;
     product: string;
     installation: string;
