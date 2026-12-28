@@ -31,7 +31,7 @@ const tapeA = t.tapes.a,
         </a>
       </div>
       <div class="hero-meta">
-        {[...t.hero.meta, t.hero.rating].map((m) => (
+        {t.hero.meta.map((m) => (
           <span>{m}</span>
         ))}
         <span class="ntu">{t.hero.ntu}</span>

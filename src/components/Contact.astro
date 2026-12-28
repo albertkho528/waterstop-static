@@ -68,7 +68,16 @@ const C = t.contact;
       </div>
       <div class="crow">
         <dt>{C.google}</dt>
-        <dd>{C.ratingShort}</dd>
+        <dd>
+          <a
+            href={STORE.maps}
+            target="_blank"
+            rel="noopener"
+            class="reviews-link"
+          >
+            {C.reviewsLink}
+          </a>
+        </dd>
       </div>
       <div class="crow">
         <dt>{C.brands}</dt>

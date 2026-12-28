@@ -1416,6 +1416,9 @@ section.sec > .wrap {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.crow .reviews-link {
+  text-decoration: underline;
+}
 .crow dd > span {
   min-width: 0;
 }

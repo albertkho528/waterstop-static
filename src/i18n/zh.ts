@@ -54,7 +54,6 @@ export const zh: Dict = {
     ctaWa: "WhatsApp 咨询 →",
     ctaFind: "查找防漏方案",
     meta: ["材料销售", "专业施工", "Batam Centre"],
-    rating: "★ 5.0 Google · 3 条评价",
     stageAria: "屋面防水层 3D 剖面模型",
     hudTl: "屋面剖面 · 3D",
     hudTr: ["拖动旋转", "滚动组装"],
@@ -425,7 +424,7 @@ export const zh: Dict = {
     copied: "已复制",
     directions: "导航",
     hoursValue: "上午 8:00 开门（印尼西部时间）",
-    ratingShort: "★ 5.0 · 3 条评价",
+    reviewsLink: "在 Google 地图查看评价",
     store: "我们位于 Batam Centre Ruko Accelence 的门店",
   },
   footer: {

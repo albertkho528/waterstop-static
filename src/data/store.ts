@@ -1,5 +1,5 @@
 // Store data — edit here, every language follows.
-// Opening hours and rating text per language are in src/i18n/{id,en,zh}.ts → contact.hoursValue / hero.rating.
+// Localized opening hours are in each language’s contact.hoursValue.
 export const STORE = {
   name: "Toko Waterstop",
   company: "PT JMA",
@@ -12,10 +12,7 @@ export const STORE = {
   region: "Kepulauan Riau",
   postalCode: "29432",
   maps:
-    "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent(
-      "Toko Waterstop PT JMA, Ruko Accelence Blk A No 12, Teluk Tering, Batam Centre",
-    ),
+    "https://www.google.com/maps/place/TOKO+WATERSTOP+PT+JMA/@1.1355434,104.0450874,17z/data=!3m1!4b1!4m6!3m5!1s0x31d98992b4ed358f:0xa11e1319b8043461!8m2!3d1.1355434!4d104.0450874!16s%2Fg%2F11flc4q6s4",
   facebook: "https://www.facebook.com/jma.batam",
   instagram: "", // fill in the full URL if available
   tiktok: "",

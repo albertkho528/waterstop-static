@@ -55,7 +55,6 @@ export const id: Dict = {
     ctaWa: "Chat WhatsApp →",
     ctaFind: "Cari solusi bocor",
     meta: ["Jual material", "Jasa aplikasi", "Batam Centre"],
-    rating: "★ 5.0 Google · 3 ulasan",
     stageAria: "Model 3D penampang dak dengan lapisan waterproofing",
     hudTl: "Penampang dak · 3D",
     hudTr: ["Seret untuk memutar", "Scroll untuk merakit"],
@@ -452,7 +451,7 @@ export const id: Dict = {
     copied: "Tersalin",
     directions: "Petunjuk arah",
     hoursValue: "Buka mulai 08.00 WIB",
-    ratingShort: "★ 5.0 · 3 ulasan",
+    reviewsLink: "Lihat ulasan di Google Maps",
     store: "Toko kami di Ruko Accelence, Batam Centre",
   },
   footer: {

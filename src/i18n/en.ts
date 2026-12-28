@@ -56,7 +56,6 @@ export const en: Dict = {
     ctaWa: "Chat on WhatsApp →",
     ctaFind: "Find your leak fix",
     meta: ["Materials", "Installation", "Batam Centre"],
-    rating: "★ 5.0 on Google · 3 reviews",
     stageAria: "3D cross-section of a roof slab with waterproofing layers",
     hudTl: "Roof slab section · 3D",
     hudTr: ["Drag to rotate", "Scroll to assemble"],
@@ -461,7 +460,7 @@ export const en: Dict = {
     copied: "Copied",
     directions: "Directions",
     hoursValue: "Opens 8:00 AM (WIB)",
-    ratingShort: "★ 5.0 · 3 reviews",
+    reviewsLink: "See reviews on Google Maps",
     store: "Our store at Ruko Accelence, Batam Centre",
   },
   footer: {
