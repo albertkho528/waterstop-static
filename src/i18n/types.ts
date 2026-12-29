@@ -72,7 +72,6 @@ export interface Dict {
     ctaWa: string;
     ctaFind: string;
     meta: string[];
-    rating: string;
     stageAria: string;
     hudTl: string;
     hudTr: [string, string];
@@ -137,7 +136,7 @@ export interface Dict {
     copied: string;
     directions: string;
     hoursValue: string;
-    ratingShort: string;
+    reviewsLink: string;
     store: string;
   };
   footer: { area: string; tm: string };
